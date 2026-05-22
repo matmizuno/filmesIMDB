@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINESORT</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;1,300;1,600&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --cream:#f5efe0;
+  --orange:#e8521a;
+  --orange2:#f07040;
+  --brown:#2a1800;
+  --brown2:#3d2600;
+  --tan:#c4a46b;
+  --tan2:#e2cfa0;
+  --red:#c41c1c;
+  --off:#faf6ee;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--brown);
+  color:var(--cream);
+  font-family:'Barlow',sans-serif;
+  font-weight:300;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* SCANLINES */
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.03) 3px,rgba(0,0,0,0.03) 4px);
+  pointer-events:none;
+  z-index:9998;
+}
+
+/* ── HEADER ── */
+.header{
+  position:relative;
+  text-align:center;
+  padding:3.5rem 1rem 2rem;
+  border-bottom:2px solid var(--tan);
+  overflow:hidden;
+}
+
+.header::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 0%, rgba(232,82,26,0.18) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.header-eyebrow{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.75rem;
+  letter-spacing:0.35em;
+  color:var(--tan);
+  text-transform:uppercase;
+  margin-bottom:0.6rem;
+}
+
+.header-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,14vw,10rem);
+  line-height:0.88;
+  letter-spacing:0.04em;
+  color:var(--cream);
+  position:relative;
+  display:inline-block;
+}
+
+.header-title .accent{color:var(--orange)}
+
+.header-sub{
+  font-family:'Barlow Condensed',sans-serif;
+  font-style:italic;
+  font-size:1rem;
+  color:var(--tan2);
+  letter-spacing:0.1em;
+  margin-top:0.8rem;
+}
+
+.header-rule{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  justify-content:center;
+  margin-top:1.5rem;
+}
+.header-rule span{height:1px;width:80px;background:var(--tan);opacity:0.4}
+.header-rule i{color:var(--orange);font-size:0.6rem}
+
+/* ── FILTERS ── */
+.filters{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:1.5rem 1rem;
+  border-bottom:1px solid rgba(196,164,107,0.2);
+}
+
+.fbtn{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.78rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  padding:0.35rem 0.9rem;
+  border:1px solid rgba(196,164,107,0.35);
+  border-radius:2px;
+  background:transparent;
+  color:var(--tan);
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.fbtn:hover{border-color:var(--orange);color:var(--orange)}
+.fbtn.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* ── SPIN ZONE ── */
+.spin-zone{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:3rem 1rem 2.5rem;
+  position:relative;
+}
+
+.film-counter{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.72rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--tan);
+  margin-bottom:2rem;
+  opacity:0.7;
+}
+
+/* BIG SPIN BUTTON */
+.spin-btn{
+  position:relative;
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  border:2px solid var(--orange);
+  background:var(--brown2);
+  cursor:pointer;
+  transition:transform 0.2s, box-shadow 0.2s;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  outline:none;
+  box-shadow:0 0 0 8px rgba(232,82,26,0.06), 0 0 0 16px rgba(232,82,26,0.03);
+}
+
+.spin-btn::before{
+  content:'';
+  position:absolute;
+  inset:-8px;
+  border-radius:50%;
+  border:1px dashed rgba(196,164,107,0.3);
+  animation:rotate-dashed 20s linear infinite;
+}
+
+@keyframes rotate-dashed{to{transform:rotate(360deg)}}
+
+.spin-btn:hover{
+  transform:scale(1.04);
+  box-shadow:0 0 0 8px rgba(232,82,26,0.12), 0 0 40px rgba(232,82,26,0.15);
+}
+
+.spin-btn:active{transform:scale(0.97)}
+.spin-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+.spin-btn-icon{
+  font-size:2.8rem;
+  line-height:1;
+  display:block;
+}
+
+.spin-btn-label{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.1rem;
+  letter-spacing:0.12em;
+  color:var(--orange);
+}
+
+.spin-btn.spinning .spin-btn-icon{
+  animation:wobble 0.15s ease infinite alternate;
+}
+
+@keyframes wobble{
+  from{transform:rotate(-15deg) scale(1.1)}
+  to{transform:rotate(15deg) scale(1.2)}
+}
+
+/* ── RESULT ── */
+#result-area{
+  display:none;
+  max-width:960px;
+  margin:0 auto;
+  padding:0 1.5rem 4rem;
+  animation:slideUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.result-wrap{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  border:1px solid rgba(196,164,107,0.3);
+  background:var(--brown2);
+  position:relative;
+  overflow:hidden;
+}
+
+/* big decorative letter */
+.result-wrap::before{
+  content:attr(data-letter);
+  position:absolute;
+  right:-0.05em;
+  bottom:-0.15em;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:28rem;
+  line-height:1;
+  color:rgba(232,82,26,0.04);
+  pointer-events:none;
+  z-index:0;
+  user-select:none;
+}
+
+.poster-col{
+  position:relative;
+  background:#1a0f00;
+}
+
+.poster-col img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  filter:sepia(10%) contrast(1.05);
+}
+
+.poster-overlay{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:50%;
+  background:linear-gradient(transparent, rgba(42,24,0,0.95));
+  pointer-events:none;
+}
+
+.poster-no{
+  width:100%;height:100%;min-height:400px;
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(196,164,107,0.3);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.2rem;letter-spacing:0.15em;
+}
+
+.rating-badge{
+  position:absolute;
+  top:16px;left:16px;
+  background:var(--orange);
+  color:#fff;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;
+  letter-spacing:0.05em;
+  padding:4px 10px 2px;
+  line-height:1;
+}
+
+.info-col{
+  padding:2.5rem 2.5rem 2rem;
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  gap:1.2rem;
+}
+
+.result-num{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.68rem;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:var(--orange);
+}
+
+.result-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.2rem,4vw,3.5rem);
+  line-height:0.92;
+  letter-spacing:0.02em;
+  color:var(--cream);
+}
+
+.result-orig{
+  font-family:'Barlow Condensed',sans-serif;
+  font-style:italic;
+  font-size:0.9rem;
+  color:var(--tan);
+  margin-top:-0.6rem;
+}
+
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+
+.tag{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.7rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border:1px solid rgba(196,164,107,0.4);
+  color:var(--tan2);
+}
+
+.meta-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  background:rgba(196,164,107,0.15);
+  border:1px solid rgba(196,164,107,0.15);
+}
+
+.meta-cell{
+  background:var(--brown2);
+  padding:0.7rem 0.8rem;
+}
+
+.meta-cell .lbl{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.62rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--tan);
+  opacity:0.7;
+  display:block;
+  margin-bottom:3px;
+}
+
+.meta-cell .val{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:1rem;
+  font-weight:600;
+  color:var(--cream);
+}
+
+.overview{
+  font-size:0.88rem;
+  line-height:1.75;
+  color:rgba(245,239,224,0.65);
+  display:-webkit-box;
+  -webkit-line-clamp:4;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.result-actions{
+  display:flex;gap:10px;flex-wrap:wrap;
+  margin-top:auto;padding-top:0.5rem;
+}
+
+.btn-imdb{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:0.55rem 1.1rem;
+  background:#f5c518;
+  color:#000;
+  border:none;border-radius:3px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:600;font-size:0.82rem;letter-spacing:0.08em;
+  cursor:pointer;text-decoration:none;
+  transition:opacity 0.2s;
+}
+.btn-imdb:hover{opacity:0.85}
+
+.btn-re{
+  padding:0.55rem 1.2rem;
+  background:transparent;
+  border:1px solid rgba(196,164,107,0.4);
+  color:var(--tan);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;
+  cursor:pointer;border-radius:2px;
+  transition:all 0.2s;
+}
+.btn-re:hover{border-color:var(--orange);color:var(--orange)}
+
+/* ── GALLERY ── */
+.gallery-section{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 1.5rem 5rem;
+}
+
+.gallery-header{
+  display:flex;align-items:baseline;gap:1rem;
+  border-top:1px solid rgba(196,164,107,0.2);
+  padding-top:2rem;
+  margin-bottom:1.5rem;
+}
+
+.gallery-header h2{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.8rem;letter-spacing:0.06em;
+  color:var(--cream);
+}
+
+.gallery-header .cnt{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.78rem;letter-spacing:0.15em;
+  color:var(--tan);opacity:0.6;
+  text-transform:uppercase;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+  gap:8px;
+}
+
+.thumb{
+  aspect-ratio:2/3;
+  background:var(--brown2);
+  border:1px solid transparent;
+  border-radius:2px;
+  overflow:hidden;
+  cursor:pointer;
+  position:relative;
+  transition:border-color 0.15s, transform 0.15s;
+}
+
+.thumb:hover{border-color:var(--orange);transform:translateY(-2px)}
+
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(5%)}
+
+.thumb .t-info{
+  position:absolute;inset:0;
+  background:linear-gradient(transparent 40%, rgba(42,24,0,0.97));
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0.5rem;
+  opacity:0;transition:opacity 0.2s;
+}
+.thumb:hover .t-info{opacity:1}
+
+.thumb .t-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.72rem;font-weight:600;
+  color:var(--cream);line-height:1.2;
+}
+
+.thumb .t-score{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;color:var(--orange);
+  margin-top:2px;
+}
+
+/* SKELETON */
+.skel{
+  aspect-ratio:2/3;border-radius:2px;
+  background:linear-gradient(90deg, var(--brown2) 25%, #3d2e10 50%, var(--brown2) 75%);
+  background-size:200% 100%;
+  animation:ske 1.4s ease infinite;
+}
+@keyframes ske{
+  from{background-position:200% 0}
+  to{background-position:-200% 0}
+}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:2rem;left:50%;
+  transform:translateX(-50%) translateY(120px);
+  background:var(--orange);color:#fff;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.9rem;letter-spacing:0.08em;
+  padding:0.65rem 1.4rem;border-radius:2px;
+  transition:transform 0.3s;z-index:9999;
+  white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* LOADING OVERLAY */
+#loading-screen{
+  position:fixed;inset:0;
+  background:var(--brown);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:1.5rem;
+  z-index:9997;
+  transition:opacity 0.6s;
+}
+#loading-screen.done{opacity:0;pointer-events:none}
+
+.load-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:4rem;letter-spacing:0.08em;
+  color:var(--cream);
+}
+.load-title span{color:var(--orange)}
+
+.load-bar-wrap{
+  width:220px;height:2px;
+  background:rgba(196,164,107,0.2);
+  border-radius:2px;
+  overflow:hidden;
+}
+.load-bar{
+  height:100%;
+  background:var(--orange);
+  width:0%;
+  transition:width 0.3s ease;
+  border-radius:2px;
+}
+.load-text{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:0.72rem;letter-spacing:0.25em;
+  text-transform:uppercase;
+  color:var(--tan);opacity:0.7;
+}
+
+/* RESPONSIVE */
+@media(max-width:680px){
+  .result-wrap{grid-template-columns:1fr}
+  .poster-col{max-height:300px}
+  .info-col{padding:1.5rem}
+  .meta-grid{grid-template-columns:repeat(2,1fr)}
+  .result-title{font-size:2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="load-title">CINE<span>SORT</span></div>
+  <div class="load-bar-wrap"><div class="load-bar" id="load-bar"></div></div>
+  <div class="load-text" id="load-text">Carregando filmes…</div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-eyebrow">— apresenta —</div>
+  <div class="header-title">CINE<span class="accent">SORT</span></div>
+  <div class="header-sub">O que assistir esta noite?</div>
+  <div class="header-rule">
+    <span></span>
+    ◆
+    <span></span>
+  </div>
+</header>
+
+<!-- FILTERS -->
+<div class="filters" id="filters">
+  <button class="fbtn active" onclick="setGenre(this,null)">Todos</button>
+  <button class="fbtn" onclick="setGenre(this,28)">Ação</button>
+  <button class="fbtn" onclick="setGenre(this,12)">Aventura</button>
+  <button class="fbtn" onclick="setGenre(this,16)">Animação</button>
+  <button class="fbtn" onclick="setGenre(this,35)">Comédia</button>
+  <button class="fbtn" onclick="setGenre(this,80)">Crime</button>
+  <button class="fbtn" onclick="setGenre(this,99)">Documentário</button>
+  <button class="fbtn" onclick="setGenre(this,18)">Drama</button>
+  <button class="fbtn" onclick="setGenre(this,14)">Fantasia</button>
+  <button class="fbtn" onclick="setGenre(this,27)">Terror</button>
+  <button class="fbtn" onclick="setGenre(this,10749)">Romance</button>
+  <button class="fbtn" onclick="setGenre(this,878)">Ficção Científica</button>
+  <button class="fbtn" onclick="setGenre(this,53)">Suspense</button>
+</div>
+
+<!-- SPIN -->
+<div class="spin-zone">
+  <div class="film-counter" id="film-counter">— filmes disponíveis</div>
+  <button class="spin-btn" id="spin-btn" onclick="sortear()" disabled>
+    <span class="spin-btn-icon">🎬</span>
+    <span class="spin-btn-label">Sortear</span>
+  </button>
+</div>
+
+<!-- RESULT -->
+<div id="result-area">
+  <div class="result-wrap" id="result-wrap" data-letter="A">
+    <div class="poster-col" id="poster-col">
+      <div class="poster-no" id="poster-no" style="display:none">SEM PÔSTER</div>
+      <img id="poster-img" src="" alt="" style="display:none">
+      <div class="poster-overlay"></div>
+      <div class="rating-badge" id="r-badge">8.5</div>
+    </div>
+    <div class="info-col">
+      <div class="result-num" id="r-num">Nº — do ranking</div>
+      <h2 class="result-title" id="r-title">—</h2>
+      <div class="result-orig" id="r-orig"></div>
+      <div class="tags" id="r-tags"></div>
+      <div class="meta-grid">
+        <div class="meta-cell"><span class="lbl">Nota</span><span class="val" id="m-rating">—</span></div>
+        <div class="meta-cell"><span class="lbl">Ano</span><span class="val" id="m-year">—</span></div>
+        <div class="meta-cell"><span class="lbl">Votos</span><span class="val" id="m-votes">—</span></div>
+        <div class="meta-cell"><span class="lbl">Idioma</span><span class="val" id="m-lang">—</span></div>
+      </div>
+      <p class="overview" id="r-overview">—</p>
+      <div class="result-actions">
+        <a id="imdb-link" href="#" target="_blank" class="btn-imdb" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 50 25"><rect width="50" height="25" rx="3" fill="#000"/><text x="4" y="19" font-family="Arial Black" font-size="17" font-weight="900" fill="#F5C518">IMDb</text></svg>
+          Ver no IMDb
+        </a>
+        <button class="btn-re" onclick="sortear()">↻ Outro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery-section">
+  <div class="gallery-header">
+    <h2>Top Filmes</h2>
+    <span class="cnt" id="gcnt">carregando…</span>
+  </div>
+  <div class="grid" id="gallery">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API_KEY = 'cfb4a66bce949eda1712182d323a26ed';
+const BASE = 'https://api.themoviedb.org/3';
+const IMG = 'https://image.tmdb.org/t/p/';
+
+const GENRES = {
+  28:'Ação',12:'Aventura',16:'Animação',35:'Comédia',80:'Crime',
+  99:'Doc.',18:'Drama',10751:'Família',14:'Fantasia',36:'História',
+  27:'Terror',10402:'Música',9648:'Mistério',10749:'Romance',
+  878:'Ficção Científica',53:'Suspense',10752:'Guerra',37:'Faroeste'
+};
+const LANGS = {
+  en:'Inglês',pt:'Português',es:'Espanhol',fr:'Francês',de:'Alemão',
+  it:'Italiano',ja:'Japonês',ko:'Coreano',zh:'Chinês',ru:'Russo',
+  hi:'Hindi',ar:'Árabe',sv:'Sueco',da:'Dinamarquês'
+};
+
+let all = [], filtered = [], selGenre = null;
+
+async function load() {
+  const bar = document.getElementById('load-bar');
+  const txt = document.getElementById('load-text');
+  const pages = 13;
+
+  const fetches = Array.from({length:pages},(_,i)=>
+    fetch(`${BASE}/movie/top_rated?api_key=${API_KEY}&language=pt-BR&page=${i+1}`)
+      .then(r=>r.json())
+      .then(d=>{ bar.style.width = ((i+1)/pages*100)+'%'; return d; })
+  );
+
+  try {
+    const results = await Promise.all(fetches);
+    all = results.flatMap(r=>r.results||[])
+      .filter(m=>m.vote_count>200 && m.poster_path)
+      .sort((a,b)=>b.vote_average-a.vote_average)
+      .slice(0,250);
+    txt.textContent = all.length + ' filmes carregados!';
+    setTimeout(()=>{
+      document.getElementById('loading-screen').classList.add('done');
+      applyFilter();
+      document.getElementById('spin-btn').disabled = false;
+    }, 600);
+  } catch(e) {
+    txt.textContent = 'Erro ao carregar. Tente recarregar a página.';
+  }
+}
+
+function setGenre(btn, id) {
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selGenre = id;
+  applyFilter();
+}
+
+function applyFilter() {
+  filtered = selGenre ? all.filter(m=>m.genre_ids?.includes(selGenre)) : [...all];
+  document.getElementById('film-counter').textContent = filtered.length + ' filmes disponíveis';
+  document.getElementById('gcnt').textContent = filtered.length + ' filmes';
+  renderGallery();
+}
+
+function renderGallery() {
+  const g = document.getElementById('gallery');
+  g.innerHTML = '';
+  filtered.forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'thumb';
+    d.onclick = () => show(m);
+    d.innerHTML = `
+      <img src="${IMG}w342${m.poster_path}" alt="${m.title}" loading="lazy">
+      <div class="t-info">
+        <div class="t-score">${m.vote_average.toFixed(1)}</div>
+        <div class="t-title">${m.title}</div>
+      </div>`;
+    g.appendChild(d);
+  });
+}
+
+function sortear() {
+  if (!filtered.length) { toast('Sem filmes disponíveis'); return; }
+  const m = filtered[Math.floor(Math.random()*filtered.length)];
+  show(m);
+  const btn = document.getElementById('spin-btn');
+  btn.classList.add('spinning');
+  btn.disabled = true;
+  setTimeout(()=>{ btn.classList.remove('spinning'); btn.disabled=false; }, 800);
+  document.getElementById('result-area').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function show(m) {
+  const area = document.getElementById('result-area');
+  area.style.display = 'none';
+
+  // big bg letter
+  document.getElementById('result-wrap').dataset.letter = (m.title||'?')[0].toUpperCase();
+
+  // rank position
+  const pos = all.indexOf(m)+1;
+  document.getElementById('r-num').textContent = `Nº ${pos} do ranking · ${m.release_date?.substring(0,4)||'—'}`;
+
+  document.getElementById('r-title').textContent = m.title;
+
+  const orig = m.original_title !== m.title ? m.original_title : '';
+  const origEl = document.getElementById('r-orig');
+  origEl.textContent = orig;
+  origEl.style.display = orig ? 'block' : 'none';
+
+  // tags
+  const tags = document.getElementById('r-tags');
+  tags.innerHTML = '';
+  (m.genre_ids||[]).slice(0,4).forEach(id=>{
+    if(GENRES[id]){ const s=document.createElement('span');s.className='tag';s.textContent=GENRES[id];tags.appendChild(s); }
+  });
+
+  document.getElementById('r-badge').textContent = m.vote_average.toFixed(1);
+  document.getElementById('m-rating').textContent = m.vote_average.toFixed(1)+' / 10';
+  document.getElementById('m-year').textContent = m.release_date?.substring(0,4)||'—';
+  document.getElementById('m-votes').textContent = m.vote_count?.toLocaleString('pt-BR')||'—';
+  document.getElementById('m-lang').textContent = LANGS[m.original_language]||m.original_language?.toUpperCase()||'—';
+  document.getElementById('r-overview').textContent = m.overview||'Sinopse não disponível.';
+
+  const img = document.getElementById('poster-img');
+  const nop = document.getElementById('poster-no');
+  if (m.poster_path) {
+    img.src = `${IMG}w500${m.poster_path}`;
+    img.alt = m.title;
+    img.style.display = 'block';
+    nop.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    nop.style.display = 'flex';
+  }
+
+  // imdb link
+  const lnk = document.getElementById('imdb-link');
+  lnk.style.display = 'none';
+  try {
+    const r = await fetch(`${BASE}/movie/${m.id}/external_ids?api_key=${API_KEY}`);
+    const d = await r.json();
+    if (d.imdb_id) { lnk.href=`https://www.imdb.com/title/${d.imdb_id}/`; lnk.style.display='inline-flex'; }
+  } catch{}
+
+  void area.offsetWidth;
+  area.style.display = 'block';
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+load();
+</script>
+</body>
+</html>
